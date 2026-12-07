@@ -44,15 +44,39 @@ window.SPU7Verbs = window.SPU7Verbs || [
   { base: "north", meaning: "北方" },
 ];
 
+window.words20261206 = window.words20261206 || [
+  { base: "terrific", meaning: "棒極了；極好的" },
+  { base: "terrible", meaning: "糟糕的；可怕的" },
+  { base: "fantastic", meaning: "極好的；了不起的" },
+  { base: "so-so", meaning: "普通；馬馬虎虎" },
+  { base: "Take care", meaning: "保重" },
+  { base: "Good morning", meaning: "早安；早上好" },
+  { base: "Good afternoon", meaning: "午安；下午好" },
+  { base: "Good evening", meaning: "晚安；晚上好" },
+  { base: "Good night", meaning: "晚安" },
+  { base: "travel", meaning: "旅行；旅遊" },
+  { base: "trip", meaning: "旅行；旅程" },
+  { base: "chat", meaning: "聊天" },
+  { base: "result", meaning: "結果" },
+  { base: "shelf", meaning: "架子；層架" },
+  { base: "get on", meaning: "上車" },
+  { base: "get off", meaning: "下車" },
+  { base: "watch your step", meaning: "小心腳步" },
+  { base: "nervous", meaning: "緊張的" },
+  { base: "uniform", meaning: "制服" },
+];
+
 // DOM elements (IDs required by the spec)
 const selSEL15 = document.getElementById('SEL15');
 const selSPU8 = document.getElementById('SPU8');
 const selSPU7 = document.getElementById('SPU7');
+const sel20261206 = document.getElementById('words-20261206');
 const btnTogglePools = document.getElementById('btnTogglePools');
 const poolsListEl = document.getElementById('poolsList');
 const countSEL15 = document.getElementById('count-SEL15');
 const countSPU8 = document.getElementById('count-SPU8');
 const countSPU7 = document.getElementById('count-SPU7');
+const count20261206 = document.getElementById('count-20261206');
 
 const wordBaseEl = document.getElementById('wordBase');
 const wordMeaningEl = document.getElementById('wordMeaning');
@@ -130,6 +154,11 @@ function buildPool() {
       out.push({ id: `SPU7:${it.base}`, base: it.base, meaning: it.meaning, source: 'SPU7' });
     }
   }
+  if (sel20261206 && sel20261206.checked && Array.isArray(window.words20261206)) {
+    for (const it of window.words20261206) {
+      out.push({ id: `20261206:${it.base}`, base: it.base, meaning: it.meaning, source: '20261206' });
+    }
+  }
   return out;
 }
 
@@ -162,6 +191,7 @@ function updatePoolCounts() {
   if (countSEL15) countSEL15.textContent = `(${window.SEL15Verbs?.length || 0} 題)`;
   if (countSPU8) countSPU8.textContent = `(${window.SPU8Verbs?.length || 0} 題)`;
   if (countSPU7) countSPU7.textContent = `(${window.SPU7Verbs?.length || 0} 題)`;
+  if (count20261206) count20261206.textContent = `(${window.words20261206?.length || 0} 題)`;
 }
 
 function updateRoundStatus() {
@@ -256,6 +286,25 @@ function setCurrentItem(item) {
 // Cartoon-style illustrations for the vocabulary used in the current word sets.
 // Twemoji provides consistent, colorful SVG artwork for these familiar concepts.
 const CARTOON_EMOJI_MAP = {
+  terrific: '🤩',
+  terrible: '😱',
+  fantastic: '🌟',
+  'so-so': '😐',
+  'take care': '👋',
+  'good morning': '🌅',
+  'good afternoon': '🌤️',
+  'good evening': '🌆',
+  'good night': '🌙',
+  travel: '🧳',
+  trip: '🗺️',
+  chat: '💬',
+  result: '🏆',
+  shelf: '🗄️',
+  'get on': '🚌',
+  'get off': '🚏',
+  'watch your step': '⚠️',
+  nervous: '😰',
+  uniform: '🧑‍✈️',
   book: '📘',
   cook: '👩‍🍳',
   hook: '🪝',
@@ -800,6 +849,11 @@ if (selSPU7) {
     startLearningPhase();
   });
 }
+if (sel20261206) {
+  sel20261206.addEventListener('change', () => {
+    startLearningPhase();
+  });
+}
 
 // autoplay checkbox
 if (chkAutoplay) {
@@ -880,6 +934,7 @@ function init() {
   selSEL15.checked = true;
   selSPU8.checked = true;
   if (selSPU7) selSPU7.checked = true;
+  if (sel20261206) sel20261206.checked = true;
   // populate counts
   updatePoolCounts();
   // start immediately: build, shuffle, and show the first question
