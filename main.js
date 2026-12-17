@@ -44,7 +44,7 @@ window.SPU7Verbs = window.SPU7Verbs || [
   { base: "north", meaning: "北方" },
 ];
 
-window.words20261206 = window.words20261206 || [
+window.listeningUnit1 = window.listeningUnit1 || [
   { base: "terrific", meaning: "棒極了；極好的" },
   { base: "terrible", meaning: "糟糕的；可怕的" },
   { base: "fantastic", meaning: "極好的；了不起的" },
@@ -54,6 +54,9 @@ window.words20261206 = window.words20261206 || [
   { base: "Good afternoon", meaning: "午安；下午好" },
   { base: "Good evening", meaning: "晚安；晚上好" },
   { base: "Good night", meaning: "晚安" },
+];
+
+window.readingShelfUnit1 = window.readingShelfUnit1 || [
   { base: "travel", meaning: "旅行；旅遊" },
   { base: "trip", meaning: "旅行；旅程" },
   { base: "chat", meaning: "聊天" },
@@ -70,13 +73,15 @@ window.words20261206 = window.words20261206 || [
 const selSEL15 = document.getElementById('SEL15');
 const selSPU8 = document.getElementById('SPU8');
 const selSPU7 = document.getElementById('SPU7');
-const sel20261206 = document.getElementById('words-20261206');
+const selListeningUnit1 = document.getElementById('listening-unit1');
+const selReadingShelfUnit1 = document.getElementById('reading-shelf-unit1');
 const btnTogglePools = document.getElementById('btnTogglePools');
 const poolsListEl = document.getElementById('poolsList');
 const countSEL15 = document.getElementById('count-SEL15');
 const countSPU8 = document.getElementById('count-SPU8');
 const countSPU7 = document.getElementById('count-SPU7');
-const count20261206 = document.getElementById('count-20261206');
+const countListeningUnit1 = document.getElementById('count-listening-unit1');
+const countReadingShelfUnit1 = document.getElementById('count-reading-shelf-unit1');
 
 const wordBaseEl = document.getElementById('wordBase');
 const wordMeaningEl = document.getElementById('wordMeaning');
@@ -154,9 +159,16 @@ function buildPool() {
       out.push({ id: `SPU7:${it.base}`, base: it.base, meaning: it.meaning, source: 'SPU7' });
     }
   }
-  if (sel20261206 && sel20261206.checked && Array.isArray(window.words20261206)) {
-    for (const it of window.words20261206) {
-      out.push({ id: `20261206:${it.base}`, base: it.base, meaning: it.meaning, source: '20261206' });
+  // Listening Unit 1
+  if (selListeningUnit1 && selListeningUnit1.checked && Array.isArray(window.listeningUnit1)) {
+    for (const it of window.listeningUnit1) {
+      out.push({ id: `ListeningUnit1:${it.base}`, base: it.base, meaning: it.meaning, source: 'ListeningUnit1' });
+    }
+  }
+  // Reading shelf Unit 1
+  if (selReadingShelfUnit1 && selReadingShelfUnit1.checked && Array.isArray(window.readingShelfUnit1)) {
+    for (const it of window.readingShelfUnit1) {
+      out.push({ id: `ReadingShelfUnit1:${it.base}`, base: it.base, meaning: it.meaning, source: 'ReadingShelfUnit1' });
     }
   }
   return out;
@@ -191,7 +203,8 @@ function updatePoolCounts() {
   if (countSEL15) countSEL15.textContent = `(${window.SEL15Verbs?.length || 0} 題)`;
   if (countSPU8) countSPU8.textContent = `(${window.SPU8Verbs?.length || 0} 題)`;
   if (countSPU7) countSPU7.textContent = `(${window.SPU7Verbs?.length || 0} 題)`;
-  if (count20261206) count20261206.textContent = `(${window.words20261206?.length || 0} 題)`;
+  if (countListeningUnit1) countListeningUnit1.textContent = `(${window.listeningUnit1?.length || 0} 題)`;
+  if (countReadingShelfUnit1) countReadingShelfUnit1.textContent = `(${window.readingShelfUnit1?.length || 0} 題)`;
 }
 
 function updateRoundStatus() {
@@ -849,8 +862,13 @@ if (selSPU7) {
     startLearningPhase();
   });
 }
-if (sel20261206) {
-  sel20261206.addEventListener('change', () => {
+if (selListeningUnit1) {
+  selListeningUnit1.addEventListener('change', () => {
+    startLearningPhase();
+  });
+}
+if (selReadingShelfUnit1) {
+  selReadingShelfUnit1.addEventListener('change', () => {
     startLearningPhase();
   });
 }
@@ -930,11 +948,12 @@ document.querySelectorAll('input[name="displayLang"]').forEach(r => {
 function init() {
   weaknesses = loadWeaknesses();
   updateWeakInfo();
-  // default: select all available pools
-  selSEL15.checked = true;
-  selSPU8.checked = true;
-  if (selSPU7) selSPU7.checked = true;
-  if (sel20261206) sel20261206.checked = true;
+  // default: only Listening Unit 1 and Reading shelf Unit 1
+  selSEL15.checked = false;
+  selSPU8.checked = false;
+  if (selSPU7) selSPU7.checked = false;
+  if (selListeningUnit1) selListeningUnit1.checked = true;
+  if (selReadingShelfUnit1) selReadingShelfUnit1.checked = true;
   // populate counts
   updatePoolCounts();
   // start immediately: build, shuffle, and show the first question
