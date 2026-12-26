@@ -459,6 +459,7 @@ function showAsChinese() {
 // Speak utility: cancel previous then speak text in lang with rate ~0.88
 // Voice selection helper with fallbacks. preferredLang may be like 'zh-TW' or 'en-US'.
 let voicesCache = [];
+let currentUtterances = []; // keep refs: iOS PWA may GC utterances mid-speech
 function loadVoices() {
   voicesCache = window.speechSynthesis.getVoices() || [];
   if (!voicesCache.length) {
@@ -497,8 +498,10 @@ function findBestVoice(preferredLang) {
 
 function speakText(text, preferredLang, attempt = 0) {
   try {
-    // cancel any current speech
-    try { window.speechSynthesis.cancel(); } catch(e){}
+    // iOS PWA: cancel()+speak() in the same tick drops the new utterance.
+    // Only cancel when actually speaking, then delay before speaking.
+    const wasSpeaking = !!(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+    if (wasSpeaking) { try { window.speechSynthesis.cancel(); } catch(e){} }
 
     // ensure voices are loaded
     if (!voicesCache.length) loadVoices();
@@ -535,7 +538,13 @@ function speakText(text, preferredLang, attempt = 0) {
     // resume audio context if suspended (some browsers tie audio output permission)
     try { if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{}); } catch(e){}
 
-    window.speechSynthesis.speak(utter);
+    currentUtterances = [utter];
+    utter.onend = () => { currentUtterances = currentUtterances.filter(u => u !== utter); };
+    const doSpeak = () => {
+      try { window.speechSynthesis.resume(); } catch(e){}
+      window.speechSynthesis.speak(utter);
+    };
+    if (wasSpeaking) setTimeout(doSpeak, 60); else doSpeak();
   } catch (e) {
     console.warn('語音發生錯誤', e);
     setFeedback('語音發生錯誤');
@@ -544,7 +553,8 @@ function speakText(text, preferredLang, attempt = 0) {
 
 function speakTextSequence(items, attempt = 0) {
   try {
-    window.speechSynthesis.cancel();
+    const wasSpeaking = !!(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+    if (wasSpeaking) window.speechSynthesis.cancel();
     if (!voicesCache.length) loadVoices();
 
     const available = (window.speechSynthesis.getVoices && window.speechSynthesis.getVoices().length > 0) || voicesCache.length > 0;
@@ -553,6 +563,7 @@ function speakTextSequence(items, attempt = 0) {
       return;
     }
 
+    const utterances = [];
     for (const item of items) {
       const utter = new SpeechSynthesisUtterance(item.text);
       utter.rate = 0.88;
@@ -565,8 +576,14 @@ function speakTextSequence(items, attempt = 0) {
       }
       utter.onerror = event => console.warn('TTS sequence error', event);
       utter.onstart = () => { audioUnlocked = true; };
-      window.speechSynthesis.speak(utter);
+      utterances.push(utter);
     }
+    currentUtterances = utterances;
+    const doSpeakAll = () => {
+      try { window.speechSynthesis.resume(); } catch(e){}
+      utterances.forEach(u => window.speechSynthesis.speak(u));
+    };
+    if (wasSpeaking) setTimeout(doSpeakAll, 60); else doSpeakAll();
   } catch (error) {
     console.warn('Unable to speak question and answer', error);
     setFeedback('無法播放語音，請確認裝置的語音設定。');
@@ -598,6 +615,7 @@ function unlockSpeech() {
     probe.onstart = () => { speechUnlocked = true; };
     probe.onend = () => { speechUnlocked = true; };
     probe.onerror = () => { /* ignore */ };
+    try { window.speechSynthesis.resume(); } catch (e) {}
     try { window.speechSynthesis.speak(probe); } catch (e) { console.warn('unlockSpeech.speak failed', e); }
   } catch (e) {
     console.warn('unlockSpeech failed', e);
